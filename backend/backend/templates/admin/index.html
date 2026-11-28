@@ -1,0 +1,10 @@
+{% extends "admin/index.html" %}
+
+{% block content %}
+{% if request.user.is_superuser %}
+<p>
+  <a class="button" href="/admin/backup/">Download full backup</a>
+</p>
+{% endif %}
+{{ block.super }}
+{% endblock %}
