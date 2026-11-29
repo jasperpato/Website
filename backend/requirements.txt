@@ -4,6 +4,7 @@ djangorestframework-simplejwt
 django-environ
 django-cors-headers
 whitenoise
+django-storages[s3]
 psycopg2-binary
 python-dotenv
 # Pillow
