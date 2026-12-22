@@ -36,7 +36,10 @@ export default function AddImagesPanel({ loggedIn, onImageAdded, openAccountModa
     // `capture` only opens the camera on touch devices; desktop browsers just show the file picker
     const [cameraAvailable] = useState(() => window.matchMedia?.('(pointer: coarse)').matches ?? false)
 
-    const canAdd = name.trim().length > 0 && file !== null
+    // true while shrinking a picked photo or uploading it
+    const [busy, setBusy] = useState(false)
+
+    const canAdd = name.trim().length > 0 && file !== null && !busy
 
     const showError = (text: string) => setGlobalBanner({
         text: `Error: ${text}`,
@@ -58,7 +61,9 @@ export default function AddImagesPanel({ loggedIn, onImageAdded, openAccountModa
             return
         }
 
+        setBusy(true)
         const resized = await downscaleImage(f, MAX_IMAGE_BYTES)
+        setBusy(false)
 
         if (resized.size > MAX_IMAGE_BYTES) {
             showError('Image must be 5 MB or smaller.')
@@ -73,6 +78,7 @@ export default function AddImagesPanel({ loggedIn, onImageAdded, openAccountModa
     const handleAdd = async () => {
         if (!canAdd || !file) return
 
+        setBusy(true)
         try {
             const n = name.trim()
             await addImage(n, description.trim(), file)
@@ -82,6 +88,8 @@ export default function AddImagesPanel({ loggedIn, onImageAdded, openAccountModa
             onImageAdded(n)
         } catch (err) {
             showError(err instanceof ApiError ? err.message : 'Upload failed, please try again')
+        } finally {
+            setBusy(false)
         }
     }
 
@@ -142,7 +150,7 @@ export default function AddImagesPanel({ loggedIn, onImageAdded, openAccountModa
                     disabled={!canAdd}
                     className={`px-4 py-2 rounded bg-primary text-white w-full transition-opacity ${canAdd ? 'cursor-pointer' : 'opacity-40'}`}
                 >
-                    Add
+                    {busy ? 'Adding…' : 'Add'}
                 </button>
             </div>
         </PanelBox>
