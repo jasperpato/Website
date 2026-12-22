@@ -119,22 +119,39 @@ class WordSerializer(serializers.ModelSerializer):
 
 
 class ImageSerializer(serializers.ModelSerializer):
-    url = serializers.SerializerMethodField()
+    url = serializers.SerializerMethodField()  # processed if there is one, else the original
+    original_url = serializers.SerializerMethodField()
+    processed_url = serializers.SerializerMethodField()
 
     class Meta:
         model = Image
-        fields = ["id", "name", "description", "image", "url", "submitted_at"]
+        fields = ["id", "name", "description", "image", "processed", "url", "original_url", "processed_url", "submitted_at"]
         read_only_fields = ["submitted_at"]
-        extra_kwargs = {"image": {"write_only": True}}
+        extra_kwargs = {"image": {"write_only": True}, "processed": {"write_only": True, "required": False}}
+
+    def _absolute_url(self, file):
+        if not file:
+            return None
+        request = self.context.get("request")
+        return request.build_absolute_uri(file.url) if request else file.url
 
     def get_url(self, obj):
-        url = obj.image.url
-        request = self.context.get("request")
-        return request.build_absolute_uri(url) if request else url
+        return self._absolute_url(obj.processed or obj.image)
+
+    def get_original_url(self, obj):
+        return self._absolute_url(obj.image)
+
+    def get_processed_url(self, obj):
+        return self._absolute_url(obj.processed)
 
     def validate_image(self, value):
         if value.size > MAX_IMAGE_BYTES:
             raise serializers.ValidationError("Image must be 5 MB or smaller.")
+        return value
+
+    def validate_processed(self, value):
+        if value is not None and value.size > MAX_IMAGE_BYTES:
+            raise serializers.ValidationError("Processed image must be 5 MB or smaller.")
         return value
 
 

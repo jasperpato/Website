@@ -44,7 +44,8 @@ class Word(models.Model):
 class Image(models.Model):
     name = models.CharField(max_length=255)
     description = models.TextField(blank=True)
-    image = models.ImageField(upload_to="images/")
+    image = models.ImageField(upload_to="images/")  # original, as uploaded
+    processed = models.ImageField(upload_to="processed/", null=True, blank=True)  # binarized version, shown instead of the original when set
     uploader = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="images")
 
     submitted_at = models.DateTimeField(auto_now_add=True)
