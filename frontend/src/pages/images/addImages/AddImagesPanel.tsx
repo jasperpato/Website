@@ -62,7 +62,7 @@ export default function AddImagesPanel({ loggedIn, onImageAdded, openAccountModa
         }
 
         setBusy(true)
-        const resized = await downscaleImage(f, MAX_IMAGE_BYTES)
+        const resized = await downscaleImage(f)
         setBusy(false)
 
         if (resized.size > MAX_IMAGE_BYTES) {
