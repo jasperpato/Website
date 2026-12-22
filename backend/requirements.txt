@@ -7,7 +7,7 @@ whitenoise
 django-storages[s3]
 psycopg2-binary
 python-dotenv
-# Pillow
+Pillow
 # pytesseract
 requests
 # selenium

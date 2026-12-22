@@ -31,6 +31,14 @@ export interface Feedback {
     submitted_at: string
 }
 
+export interface Image {
+    id: number
+    name: string
+    description: string
+    url: string
+}
+
+
 export class ApiError extends Error {
     status?: number
     message: string
@@ -285,6 +293,35 @@ export async function postFeedback(name: string, message: string, isPublic: bool
         body: JSON.stringify({ name, message, public: isPublic }),
     })
 
+    const data = await res.json()
+    check_error(res, data)
+
+    return data
+}
+
+export async function getImages(): Promise<Image[]> {
+    const res = await fetch(`${BASE}/api/images/`)
+
+    const data = await res.json()
+    if (!res.ok) throw new ApiError('Failed to fetch images')
+
+    return data
+}
+
+export async function addImage(name: string, description: string, image: File): Promise<Image> {
+    const token = await getValidToken()
+
+    // no Content-Type header: the browser sets the multipart boundary itself
+    const form = new FormData()
+    form.append('name', name)
+    form.append('description', description)
+    form.append('image', image)
+
+    const res = await fetch(`${BASE}/api/images/`, {
+        method: 'POST',
+        headers: { 'Authorization': `Bearer ${token}` },
+        body: form,
+    })
     const data = await res.json()
     check_error(res, data)
 

@@ -22,17 +22,17 @@ export interface BannerProps {
   type: BannerType;
   duration?: number,
   className?: string;
-  key: any,
+  bannerKey: any,
   closeable: boolean
 };
 
-export function Banner({ text, type, duration, className, key, closeable = false }: BannerProps) {
+export function Banner({ text, type, duration, className, bannerKey, closeable = false }: BannerProps) {
   const [visible, setVisible] = useState(true)
   
   useEffect(() => {
     setVisible(true)
     if (duration) setTimeout(() => setVisible(false), duration)
-  }, [key]);
+  }, [bannerKey]);
   
   const color = `var(--color-${type.color})`
 

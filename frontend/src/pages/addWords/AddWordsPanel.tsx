@@ -42,7 +42,7 @@ export default function AddWordsPanel({ categories, onWordAdded, loggedIn, openA
           text: `Error: ${err.message}`,
           type: BannerType.ERROR,
           duration: 3000,
-          key: Date.now()
+          bannerKey: Date.now()
         } as BannerProps)
       }
     }

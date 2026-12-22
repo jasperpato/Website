@@ -67,9 +67,9 @@ export default function Header({ openAccountModal }: HeaderProps) {
         <NavButton link="/play" name="play" color="var(--color-secondary)">
           <p className="font-semibold">Play!</p>
         </NavButton>
-        <NavButton link="/board" name="board" color="var(--color-primary)">
+        {/* <NavButton link="/board" name="board" color="var(--color-primary)">
           <p className="font-semibold">Board</p>
-        </NavButton>
+        </NavButton> */}
         <NavButton link="/add-words" name="add-words" color="var(--color-primary)">
           <p className="font-semibold">Add Words</p>
         </NavButton>

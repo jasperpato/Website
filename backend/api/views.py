@@ -5,8 +5,8 @@ from django.utils import timezone
 from rest_framework.response import Response
 from rest_framework import status
 
-from .models import Category, Feedback, Word
-from .serializers import CategorySerializer, FeedbackSerializer, WordSerializer
+from .models import Category, Feedback, Image, Word
+from .serializers import CategorySerializer, FeedbackSerializer, ImageSerializer, WordSerializer
 
 from rest_framework.request import Request
 from rest_framework.response import Response
@@ -19,6 +19,14 @@ class IsStaff(BasePermission):
 
 def is_staff(user) -> bool:
     return user.is_authenticated and user.is_staff
+
+
+def is_image_admin(user) -> bool:
+    return user.is_authenticated and (
+        user.is_staff
+        or user.is_superuser
+        or user.groups.filter(name="ImageAdmin").exists()
+    )
 
 
 @api_view(["GET", "POST"])
@@ -105,6 +113,28 @@ def update_word(request, word_id):
 
     serializer.save()
     return Response(serializer.data)
+
+
+@api_view(["GET", "POST"])
+@permission_classes([AllowAny])
+def images(request: Request) -> Response:
+    if request.method == "GET":
+        serializer = ImageSerializer(Image.objects.all(), many=True, context={"request": request})
+        return Response(serializer.data)
+
+    if not request.user.is_authenticated:
+        return Response({"error": "authentication required"}, status=status.HTTP_401_UNAUTHORIZED)
+
+    if not is_image_admin(request.user):
+        return Response({"error": "ImageAdmin permission required"}, status=status.HTTP_403_FORBIDDEN)
+
+    serializer = ImageSerializer(data=request.data, context={"request": request})
+
+    if not serializer.is_valid():
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+    serializer.save(uploader=request.user)
+    return Response(serializer.data, status=status.HTTP_201_CREATED)
 
 
 @api_view(["GET", "POST"])

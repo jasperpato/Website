@@ -47,6 +47,7 @@ INSTALLED_APPS = [
 CORS_ALLOWED_ORIGINS = env.list('CORS_ALLOWED_ORIGINS', default=[]) 
 
 MIDDLEWARE = [
+    'django.middleware.gzip.GZipMiddleware',
     'django.middleware.security.SecurityMiddleware',
     'whitenoise.middleware.WhiteNoiseMiddleware',
     'corsheaders.middleware.CorsMiddleware',
@@ -156,28 +157,24 @@ USE_TZ = True
 
 STATIC_URL = 'static/'
 STATIC_ROOT = BASE_DIR / 'staticfiles'
-R2_BUCKET = env('R2_BUCKET', default='')
-
 STORAGES = {
-    'staticfiles': {
-        'BACKEND': 'whitenoise.storage.CompressedManifestStaticFilesStorage',
-    },
-}
-
-if R2_BUCKET:
-    STORAGES['default'] = {
+    'default': {
         'BACKEND': 'storages.backends.s3.S3Storage',
         'OPTIONS': {
             'access_key': env('R2_ACCESS_KEY_ID'),
             'secret_key': env('R2_SECRET_ACCESS_KEY'),
-            'bucket_name': R2_BUCKET,
+            'bucket_name': env('R2_BUCKET'),
             'endpoint_url': env('R2_ENDPOINT'),
             'custom_domain': env('R2_PUBLIC_URL').removeprefix('https://'),
             'region_name': 'auto',
             'signature_version': 's3v4',
             'file_overwrite': False,
         },
-    }
+    },
+    'staticfiles': {
+        'BACKEND': 'whitenoise.storage.CompressedManifestStaticFilesStorage',
+    },
+}
 
 
 # Email

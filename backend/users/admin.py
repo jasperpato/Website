@@ -18,6 +18,8 @@ class CustomUserAdmin(UserAdmin):
 
     ordering = ("email",)
 
+    readonly_fields = ("date_joined",)
+
     fieldsets = (
         (None, {
             "fields": (

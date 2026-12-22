@@ -8,9 +8,10 @@ import AddWordsPage from './pages/addWords/AddWordsPage'
 import FeedbackPage from './pages/feedback/FeedbackPage'
 import BoardPage from './pages/board/BoardPage'
 import PlayPage from './pages/play/PlayPage'
+import AddImagesPage from './pages/images/addImages/AddImagesPage'
 import CV from './pages/cv/CV'
 import { Banner, BannerProps, BannerType } from './components/Banner'
-import { register, submitCode, login, logout, getMe, getWords, getCategories, getFeedback, getStoredEmail, refreshAccessToken, ApiError, User, Word, Category, Feedback, updateUser, loginWithCode } from './api'
+import { register, submitCode, login, logout, getMe, getWords, getCategories, getFeedback, getImages, getStoredEmail, refreshAccessToken, ApiError, User, Word, Category, Feedback, Image, updateUser, loginWithCode } from './api'
 
 
 const emailValid = (email: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
@@ -93,6 +94,7 @@ function App() {
     const [words, setWords] = useState<Word[]>([])
     const [categories, setCategories] = useState<Category[]>([])
     const [feedback, setFeedback] = useState<Feedback[]>([])
+    const [images, setImages] = useState<Image[]>([])
 
     const fetchMe = useCallback(() => getMe().then((user) => {
         setUser(user)
@@ -102,13 +104,15 @@ function App() {
     const _fetchWords = useCallback(() => getWords().then(setWords).catch(() => {}), [])
     const _fetchCategories = useCallback(() => getCategories().then(setCategories).catch(() => {}), [])
     const _fetchFeedback = useCallback(() => getFeedback().then(setFeedback).catch(() => {}), [])
+    const _fetchImages = useCallback(() => getImages().then(setImages).catch(() => {}), [])
 
     const fetchObjects = useCallback(() => {
         fetchMe()
         _fetchWords()
         _fetchCategories()
         _fetchFeedback()
-    }, [fetchMe, _fetchWords, _fetchCategories, _fetchFeedback])
+        _fetchImages()
+    }, [fetchMe, _fetchWords, _fetchCategories, _fetchFeedback, _fetchImages])
 
     const loggedIn = user != null
 
@@ -192,7 +196,7 @@ function App() {
             const user = await updateUser(usernameText, passwordText)
             setUser(user)
 
-            setModalBannerProps({ text: "User updated!", type: BannerType.SUCCESS, duration: 3000, key: Date.now().toString() } as BannerProps)
+            setModalBannerProps({ text: "User updated!", type: BannerType.SUCCESS, duration: 3000, bannerKey: Date.now().toString() } as BannerProps)
             setPasswordText("")
             setConfirmPasswordText("")
         } catch (err) {
@@ -211,7 +215,7 @@ function App() {
                     text: "Resent verification email!",
                     type: BannerType.SUCCESS,
                     duration: 3000,
-                    key: Date.now()
+                    bannerKey: Date.now()
                 } as BannerProps)
             }
         } catch (err) {
@@ -237,7 +241,18 @@ function App() {
             text: `"${word}" successfully submitted for review!`,
             type: BannerType.SUCCESS,
             duration: 3000,
-            key: Date.now()
+            bannerKey: Date.now()
+        } as BannerProps)
+
+        fetchObjects()
+    }
+
+    const onImageAdded = (name: string) => {
+        setGlobalBannerProps({
+            text: `"${name}" successfully uploaded!`,
+            type: BannerType.SUCCESS,
+            duration: 3000,
+            bannerKey: Date.now()
         } as BannerProps)
 
         fetchObjects()
@@ -274,7 +289,7 @@ function App() {
                 }
             />
             <Route path="/play" element={<PlayPage categories={categories} words={words} setGlobalBannerProps={setGlobalBannerProps} />} />
-            <Route path="/board" element={<BoardPage categories={categories} />} />
+            
             <Route
                 path="/feedback"
                 element={
@@ -284,7 +299,11 @@ function App() {
                     />
                 }
             />
+
+            {/* Hidden */}
+            <Route path="/board" element={<BoardPage categories={categories} />} />
             <Route path="/cv" element={<CV />} />
+            <Route path="/images" element={<AddImagesPage loggedIn={loggedIn} user={user} images={images} onImageAdded={onImageAdded} openAccountModal={openAccountModal} setGlobalBanner={setGlobalBannerProps}/>} />
         </Routes>
 
         {modalOpen && (

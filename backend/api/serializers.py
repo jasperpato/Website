@@ -1,7 +1,9 @@
 from django.db.models.functions import Lower
 from django.utils import timezone
 from rest_framework import serializers
-from .models import Category, Feedback, Word
+from .models import Category, Feedback, Image, Word
+
+MAX_IMAGE_BYTES = 5 * 1024 * 1024
 
 
 class CategorySerializer(serializers.ModelSerializer):
@@ -113,6 +115,26 @@ class WordSerializer(serializers.ModelSerializer):
             exists = queryset.exists()
         if exists:
             raise serializers.ValidationError("This word already exists.")
+        return value
+
+
+class ImageSerializer(serializers.ModelSerializer):
+    url = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Image
+        fields = ["id", "name", "description", "image", "url", "submitted_at"]
+        read_only_fields = ["submitted_at"]
+        extra_kwargs = {"image": {"write_only": True}}
+
+    def get_url(self, obj):
+        url = obj.image.url
+        request = self.context.get("request")
+        return request.build_absolute_uri(url) if request else url
+
+    def validate_image(self, value):
+        if value.size > MAX_IMAGE_BYTES:
+            raise serializers.ValidationError("Image must be 5 MB or smaller.")
         return value
 
 

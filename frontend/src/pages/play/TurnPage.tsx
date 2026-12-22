@@ -54,7 +54,7 @@ export default function TurnPage({ words, seconds, category, setTurn, setGlobalB
                 text: `"${currentWord.word}" has been flagged!`,
                 type: BannerType.SUCCESS,
                 duration: 3000,
-                key: Date.now().toString(),
+                bannerKey: Date.now().toString(),
                 closeable: true
              } as BannerProps)
             await reportWord(currentWord.id)
