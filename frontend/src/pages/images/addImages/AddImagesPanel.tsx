@@ -81,7 +81,7 @@ export default function AddImagesPanel({ loggedIn, onImageAdded, openAccountModa
             clearFile()
             onImageAdded(n)
         } catch (err) {
-            if (err instanceof ApiError) showError(err.message)
+            showError(err instanceof ApiError ? err.message : 'Upload failed, please try again')
         }
     }
 

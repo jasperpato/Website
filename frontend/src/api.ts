@@ -322,6 +322,8 @@ export async function addImage(name: string, description: string, image: File): 
         headers: { 'Authorization': `Bearer ${token}` },
         body: form,
     })
+    if (res.status === 413) throw new ApiError('Image is too large', 413)
+
     const data = await res.json()
     check_error(res, data)
 
